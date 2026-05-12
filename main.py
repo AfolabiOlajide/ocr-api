@@ -9,7 +9,16 @@ from pdf2image import convert_from_bytes
 app = FastAPI(title="EasyOCR API")
 
 # Load OCR model once
-reader = easyocr.Reader(['en'], gpu=False)
+reader = None
+
+def get_reader():
+    global reader
+
+    if reader is None:
+        print("Loading OCR model...")
+        reader = easyocr.Reader(['en'], gpu=False)
+
+    return reader
 
 
 def preprocess_image(image):
@@ -29,6 +38,7 @@ def preprocess_image(image):
 
 def extract_text_from_image(image):
     processed = preprocess_image(image)
+    reader = get_reader()
     results = reader.readtext(processed)
     return " ".join([res[1] for res in results])
 
